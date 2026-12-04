@@ -21,12 +21,8 @@ export const config = {
       "qunit",
       {
         paths: [
-          "examples/qunit-v1.18/qunit-all.html",
-          "examples/qunit-v1.23/qunit-all.html",
-          "examples/qunit-v2.3/qunit-all.html",
-          "examples/qunit-v2.22/qunit-all.html",
-          "https://ui5.sap.com/1.120/test-resources/sap/m/demokit/orderbrowser/webapp/test/unit/unitTests.qunit.html",
-          "https://ui5.sap.com/1.120/test-resources/sap/ui/qunit/testrunner.html?testpage=/test-resources/sap/m/demokit/tutorial/testing/14/webapp/test/testsuite.qunit.html&autostart=true",
+          "examples/qunit-v2.24/qunit-all.html",
+          "examples/qunit-v3.0/qunit-all.html",
           "examples/qunit-preconfiguration/qunit-flat-config.html",
           "examples/qunit-preconfiguration/qunit-object-config.html",
           "examples/qunit-iframes/qunit-iframes.html",

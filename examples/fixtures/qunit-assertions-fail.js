@@ -1,5 +1,15 @@
 // Using all examples from QUnit API help - https://qunitjs.com/api/assert
 
+window.xtestend = [];
+window.xlog = [];
+QUnit.on("runEnd", (runEnd) => (window.xrunend = runEnd));
+QUnit.on("testEnd", (testEnd) => {
+  window.xtestend.push(testEnd);
+});
+QUnit.log((log) => {
+  window.xlog.push(log);
+});
+
 QUnit.test("Should pass assert.closeTo", (assert) => {
   const x = 0.1 + 0.2; // 0.30000000000000004
   // passing: must be between 0.299 and 0.301

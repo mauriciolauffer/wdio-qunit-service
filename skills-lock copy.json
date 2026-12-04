@@ -1,0 +1,29 @@
+{
+  "endpoints": {
+    "inbox_base_url": "https://api.one-inbox-service-sap.cfapps.ap20.hana.ondemand.com",
+    "inbox_rest_url": "https://api.one-inbox-service-sap.cfapps.ap20.hana.ondemand.com/task-center-service"
+  },
+  "html5-apps-repo": {
+    "app_host_id": "2b53662b-8f58-45ad-8c69-67efddf4a9a8,b419ea3d-e70b-400a-9303-5aa2469910a3,e265ad49-c013-4e45-94b8-f3176781c52d"
+  },
+  "saasregistryappname": "one-inbox-service",
+  "sap.cloud.service": "com.sap.bpm.inbox-service",
+  "uaa": {
+    "apiurl": "https://api.authentication.ap20.hana.ondemand.com",
+    "clientid": "sb-clone-a1121ca5-f3bd-4b6b-8f89-ee9beae3fa12!b18895|one-inbox-service!b106",
+    "clientsecret": "5a029fd3-15fd-425b-b4a1-9d506ec13d23$JXjaKZv0hSSaGJnGcuu7kVEzGcP3mJ4Ptd1T6cH0w3w=",
+    "credential-type": "binding-secret",
+    "identityzone": "rt-poc-syd-azu",
+    "identityzoneid": "8eb41b7d-cd3c-4412-a95c-2f5e4c5c4ed6",
+    "sburl": "https://internal-xsuaa.authentication.ap20.hana.ondemand.com",
+    "serviceInstanceId": "a1121ca5-f3bd-4b6b-8f89-ee9beae3fa12",
+    "subaccountid": "8eb41b7d-cd3c-4412-a95c-2f5e4c5c4ed6",
+    "tenantid": "8eb41b7d-cd3c-4412-a95c-2f5e4c5c4ed6",
+    "tenantmode": "dedicated",
+    "uaadomain": "authentication.ap20.hana.ondemand.com",
+    "url": "https://rt-poc-syd-azu.authentication.ap20.hana.ondemand.com",
+    "verificationkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3hjvvwYbXg3ychkjz99f\nrnff/qWOR1v7RWGKzzGXYQ8AIsnCSVO1tebYvenl+zRErvW0UstGMJqiL7234gLV\n8Z7oAbebLF2JnPArBNG/ApZ2Hq5IezCaMSeeD8BWV1eyzgJUybDq5AVY+2+c4eMx\nVg84BTk5Amt2Mq44GJBKTXD8/exeFSF8hQR9C0ZjH88/zAFyK0D+WAEGMo5mwrFB\nMcqQKChZ11Sv1YFW0qyh+m11gYendPe0jYlnfAAWXQnfcmKT1EzGee+cnnVHpdAG\nAhS36zKJImzZm0jg/UZBLxQBhfkAnSBKtcYbwHstPHxr5EKGGAJIMuoc7JpFqAK7\n3wIDAQAB\n-----END PUBLIC KEY-----",
+    "xsappname": "clone-a1121ca5-f3bd-4b6b-8f89-ee9beae3fa12!b18895|one-inbox-service!b106",
+    "zoneid": "8eb41b7d-cd3c-4412-a95c-2f5e4c5c4ed6"
+  }
+}

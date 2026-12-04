@@ -11,8 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [22, 24]
-        wdio-version: [9, 10]
+        node-version: [24, 26]
     permissions:
       checks: write
     steps:

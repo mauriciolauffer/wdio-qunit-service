@@ -1,6 +1,6 @@
 # Examples
 
-This folder contains examples which are also used for testing. These examples cover multiple QUnit scenarios (eg. async, nested modules) and QUnit versions (eg. v1.18, v2.22). They also cover the usage of `WDIO QUnit Service` with other services (eg. [Static Server](https://www.npmjs.com/package/@wdio/static-server-service), [Code Coverage](https://www.npmjs.com/package/wdio-monocart-service)), and in SAP Fiori / UI5 apps.
+This folder contains examples which are also used for testing. They cover multiple QUnit scenarios (eg. async, nested modules), the usage of `WDIO QUnit Service` with other services (eg. [Static Server](https://www.npmjs.com/package/@wdio/static-server-service), [Code Coverage](https://www.npmjs.com/package/wdio-monocart-service)), and SAP Fiori / UI5 apps.
 
 ## Configuration files (wdio.conf.js)
 
@@ -12,7 +12,7 @@ This folder contains examples which are also used for testing. These examples co
 
 ## QUnit
 
-All QUnit folders execute the same generic tests, except `qunit-fail` and `qunit-preconfiguration`. The generic folders are used to test `WDIO QUnit Service` with different QUnit versions.
+The `qunit-v2.24` and `qunit-v3.0` folders run the generic tests against QUnit 2.24.0 and 3.0.0. The service requires QUnit 2.24.0 or newer.
 
 The folder `qunit-fail` will execute tests that fail on purpose, just to see how it's reported back into the service.
 

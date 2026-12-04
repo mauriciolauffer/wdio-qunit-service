@@ -15,10 +15,18 @@ export function injectQUnitReport(emit: (result: string) => void) {
       set(newValue: QUnit) {
         if (newValue !== value) {
           value = newValue;
-          // @ts-expect-error: QUnit.log may not exist due to QUnit preconfiguration. See https://qunitjs.com/api/config
-          if (value?.log) {
+          const hasVersion = typeof value?.version === "string";
+          const hasLogApi = typeof value?.log === "function";
+          const hasEventApi = typeof value?.on === "function";
+          if (hasVersion && hasLogApi && hasEventApi) {
+            if (!isCompatibleQUnitVersion(value?.version) || !hasLogApi || !hasEventApi) {
+              emit("ERROR");
+              return;
+            }
             createQunitReport();
-            emit(window.location.href);
+            emit(`${window.location.origin}${window.location.pathname}`);
+          } else {
+            emit("ERROR");
           }
         }
       },
@@ -29,11 +37,14 @@ export function injectQUnitReport(emit: (result: string) => void) {
    * Create a new custom QUnit Reporter
    */
   function createQunitReport() {
+    const qunit = window.QUnit;
+    if (!qunit) {
+      return;
+    }
+
     const wdioQunitService: WdioQunitService.Reporter = {
       collect: {
-        modules: [],
         tests: [],
-        assertions: [],
       },
       suiteReport: {
         suiteId: window.crypto.randomUUID(),
@@ -48,42 +59,57 @@ export function injectQUnitReport(emit: (result: string) => void) {
     };
     wdioQunitService.results = [wdioQunitService.suiteReport];
     window._wdioQunitService = wdioQunitService;
+
     setQunitReportParentWindow();
-    setQUnitCallbackEvents();
+    setQUnitCallbackEvents(qunit);
+  }
+
+  function isCompatibleQUnitVersion(version: string): boolean {
+    const semanticVersion = version?.split(".");
+    if (Array.isArray(semanticVersion)) {
+      return false;
+    }
+    const major = Number(semanticVersion[1]);
+    const minor = Number(semanticVersion[2]);
+    return major > 2 || (major === 2 && minor >= 24);
   }
 
   /**
    * Set QUnit callback events
    */
-  function setQUnitCallbackEvents() {
-    QUnit.log(function (data) {
-      window._wdioQunitService.collect.assertions.push({
-        ...(data as WdioQunitService.AssertionDone),
-      });
+  function setQUnitCallbackEvents(qunit: QUnit) {
+    const pendingAssertions: WdioQunitService.AssertionDone[] = [];
+    qunit.log((data) => {
+      pendingAssertions.push({ ...(data as WdioQunitService.AssertionDone) });
     });
-    QUnit.testDone(function (data) {
+    qunit.on("testEnd", (testEnd) => {
       window._wdioQunitService.collect.tests.push({
-        ...(data as WdioQunitService.TestDone),
+        fullName: [...testEnd.fullName],
+        assertions: pendingAssertions.splice(0, testEnd.assertions.length),
       });
     });
-    QUnit.moduleDone(function (data) {
-      window._wdioQunitService.collect.modules.push({
-        ...(data as WdioQunitService.ModuleDone),
-      });
-    });
-    QUnit.done(function () {
+    qunit.on("runEnd", (runEnd) => {
       try {
-        buildModules();
-        setSuiteReport();
+        window._wdioQunitService.suiteReport.tests = [];
+        window._wdioQunitService.suiteReport.childSuites = [];
+        if (!Array.isArray(runEnd.tests) || !Array.isArray(runEnd.childSuites)) {
+          throw new Error("QUnit runEnd did not provide the test suite structure.");
+        }
+        buildRunEndSuites(runEnd);
+        setSuiteReport(runEnd);
       } catch (err) {
+        const details = err instanceof Error ? (err.stack ?? err.message) : String(err);
         window._wdioQunitService.suiteReport.aborted =
-          "An error occured when mapping the QUnit results and the process was aborted. Caused by: " +
-          (err as Error).stack;
+          "An error occurred while mapping the QUnit results; the process was aborted. Caused by: " +
+          details;
         // In case of error, set Suite Report in the next tick to ensure the error is processed by QUnit
         setTimeout(() => {
-          setSuiteReport();
+          setSuiteReport(runEnd);
         }, 10);
         throw err;
+      } finally {
+        window._wdioQunitService.collect.tests.length = 0;
+        pendingAssertions.length = 0;
       }
     });
   }
@@ -91,79 +117,102 @@ export function injectQUnitReport(emit: (result: string) => void) {
   /**
    * Set QUnit Suite Report
    */
-  function setSuiteReport() {
+  function setSuiteReport(runEnd: WdioQunitService.RunEndDetails) {
     const suiteReport = window._wdioQunitService.suiteReport;
-    const collectedTests = window._wdioQunitService.collect.tests;
     suiteReport.name = window.location.href;
-    suiteReport.runtime =
-      suiteReport.childSuites.reduce((acc, obj) => acc + obj.runtime, 0) +
-      suiteReport.tests.reduce((acc, obj) => acc + obj.runtime, 0);
-    suiteReport.success = collectedTests.filter((test) => test.failed > 0).length === 0;
+    suiteReport.runtime = runEnd.runtime;
+    suiteReport.success = runEnd.status === "passed";
     suiteReport.completed = true;
     window._wdioQunitService.results = [suiteReport];
     setQunitReportParentWindow();
   }
 
   /**
-   * Build modules for WDIO QUnit Reporter
+   * Build the report from the complete suite tree provided by newer QUnit versions.
    */
-  function buildModules(): void {
+  function buildRunEndSuites(runEnd: WdioQunitService.RunEndDetails): void {
+    const collectedTestsByFullName = new Map<string, WdioQunitService.CollectedTest[]>();
+    const nextCollectedTestIndexes = new Map<string, number>();
+    let generatedTestId = 0;
     const suiteReport = window._wdioQunitService.suiteReport;
-    const collectedModules = [...window._wdioQunitService.collect.modules];
-    for (const qModule of collectedModules) {
-      const tests = buildTests(qModule.tests);
-      if (qModule.name) {
-        suiteReport.childSuites.push({
-          childSuites: [],
-          name: qModule.name,
-          success: qModule.failed === 0,
-          runtime: qModule.runtime,
-          tests: [...tests],
-        });
+
+    for (const collectedTest of window._wdioQunitService.collect.tests) {
+      const fullName = JSON.stringify(collectedTest.fullName);
+      const testsWithFullName = collectedTestsByFullName.get(fullName);
+      if (testsWithFullName) {
+        testsWithFullName.push(collectedTest);
       } else {
-        suiteReport.tests = [...suiteReport.tests, ...tests];
+        collectedTestsByFullName.set(fullName, [collectedTest]);
       }
     }
-  }
 
-  /**
-   * Build tests for WDIO QUnit Reporter
-   */
-  function buildTests(qModuleTests: WdioQunitService.TestReport[]): WdioQunitService.TestReport[] {
-    const collectedTests = [...window._wdioQunitService.collect.tests];
-    return qModuleTests.map((qTest) => {
-      const testDone = collectedTests.find((testDone) => qTest.testId === testDone.testId);
-      const assertions = buildAssertions(qTest);
+    suiteReport.tests = buildRunEndTests(runEnd.tests);
+    suiteReport.childSuites = runEnd.childSuites.map(buildRunEndChildSuite);
+
+    function buildRunEndChildSuite(
+      qSuite: WdioQunitService.RunEndChildSuiteDetails,
+    ): WdioQunitService.ChildSuite {
       return {
-        name: qTest.name,
-        testId: qTest.testId,
-        suiteName: testDone?.module ?? "",
-        success: testDone?.failed === 0,
-        skipped: !!testDone?.skipped,
-        runtime: testDone?.runtime ?? 0,
-        assertions: [...assertions],
+        name: qSuite.name,
+        success: qSuite.status === "passed",
+        runtime: qSuite.runtime,
+        tests: buildRunEndTests(qSuite.tests),
+        childSuites: qSuite.childSuites.map(buildRunEndChildSuite),
       };
-    });
-  }
+    }
 
-  /**
-   * Build assertions for WDIO QUnit Reporter
-   */
-  function buildAssertions(qTest: WdioQunitService.TestReport): WdioQunitService.AssertionReport[] {
-    const collectedAssertions = [...window._wdioQunitService.collect.assertions];
-    return collectedAssertions
-      .filter((assertionDone) => qTest.testId === assertionDone.testId)
-      .map((assertionDone) => {
+    function buildRunEndTests(
+      qTests: WdioQunitService.RunEndTestDetails[],
+    ): WdioQunitService.TestReport[] {
+      return qTests.map((qTest) => {
+        const testFullName = qTest.fullName;
+        const suiteName = qTest.suiteName || testFullName.slice(0, -1).join(" > ");
+        const collectedTest = findCollectedTest(testFullName);
+        const skipped = qTest.status === "skipped";
+        const success = qTest.status !== "failed";
+
         return {
-          success: assertionDone.result,
-          message: assertionDone.message,
-          todo: !!assertionDone.todo,
-          source: assertionDone.source,
-          actual: assertionDone.result ? true : assertionDone.actual,
-          expected: assertionDone.result ? true : assertionDone.expected,
-          negative: !!assertionDone.negative,
+          testId: "runEnd-" + generatedTestId++,
+          suiteName,
+          name: qTest.name,
+          success,
+          skipped,
+          runtime: qTest.runtime,
+          assertions: buildAssertions(collectedTest?.assertions),
         };
       });
+    }
+
+    function findCollectedTest(fullName: string[]): WdioQunitService.CollectedTest | undefined {
+      const key = JSON.stringify(fullName);
+      const testsWithFullName = collectedTestsByFullName.get(key);
+      if (!testsWithFullName) {
+        return undefined;
+      }
+      const nextIndex = nextCollectedTestIndexes.get(key) ?? 0;
+      if (nextIndex >= testsWithFullName.length) {
+        return undefined;
+      }
+      nextCollectedTestIndexes.set(key, nextIndex + 1);
+      return testsWithFullName[nextIndex];
+    }
+
+    function buildAssertions(
+      assertions: WdioQunitService.AssertionDone[] | undefined,
+    ): WdioQunitService.AssertionReport[] {
+      return (assertions ?? []).map((assertion) => {
+        const success = assertion.result || assertion.todo;
+        return {
+          success,
+          message: assertion.message,
+          todo: !!assertion.todo,
+          source: assertion.source,
+          actual: assertion.result ? true : assertion.actual,
+          expected: assertion.result ? true : assertion.expected,
+          negative: !!assertion.negative,
+        };
+      });
+    }
   }
 
   /**
@@ -171,19 +220,27 @@ export function injectQUnitReport(emit: (result: string) => void) {
    */
   function setQunitReportParentWindow() {
     if (window.self !== window.parent) {
-      const suiteReport = window._wdioQunitService.suiteReport;
-      const parentResults = window.parent?._wdioQunitService?.results;
-      if (parentResults) {
-        const reportIndex = parentResults.findIndex(
-          (result) => result.suiteId === suiteReport.suiteId,
-        );
-        if (reportIndex >= 0) {
-          parentResults[reportIndex] = suiteReport;
+      try {
+        const suiteReport = window._wdioQunitService.suiteReport;
+        const parentResults = window.parent?._wdioQunitService?.results;
+        if (Array.isArray(parentResults)) {
+          const reportIndex = parentResults.findIndex(
+            (result) => result.suiteId === suiteReport.suiteId,
+          );
+          if (reportIndex >= 0) {
+            parentResults[reportIndex] = suiteReport;
+          } else {
+            parentResults.push(suiteReport);
+          }
         } else {
-          parentResults.push(suiteReport);
+          window.parent._wdioQunitService = window._wdioQunitService;
         }
-      } else {
-        window.parent._wdioQunitService = window._wdioQunitService;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "SecurityError") {
+          // Cross-origin parent windows cannot share the injected reporter.
+          return;
+        }
+        throw error;
       }
     }
   }

@@ -3,6 +3,7 @@ import type WdioQunitService from "./types/wdio.js";
 import { join } from "node:path";
 import { URL } from "node:url";
 import logger from "@wdio/logger";
+import { SevereServiceError } from "webdriverio";
 import { injectQUnitReport, getQUnitSuiteReport } from "./qunit-browser.js";
 import { sharedContext } from "./sharedContext.js";
 import { generateTestCases } from "./mapper.js";
@@ -12,13 +13,15 @@ const log = logger("wdio-qunit-service");
 /**
  * Get QUnit service configuration
  */
-function getServiceConfig(services?: Services.ServiceEntry[]): WdioQunitService.ServiceOption {
+function getServiceConfig(
+  services?: Services.ServiceEntry[],
+): WdioQunitService.ServiceOption | undefined {
   return services
     ?.filter((service) => Array.isArray(service) && service?.find((option) => option === "qunit"))
     .flat()
     .filter(
       (service) => service && (service as WdioQunitService.ServiceOption)?.paths?.length > 0,
-    )?.[0] as WdioQunitService.ServiceOption;
+    )?.[0] as WdioQunitService.ServiceOption | undefined;
 }
 
 /**
@@ -77,14 +80,19 @@ async function getQUnitResults(this: WebdriverIO.Browser): Promise<WdioQunitServ
 
 export default class QUnitService implements Services.ServiceInstance {
   async before(
-    capabilities: unknown, // type renamed between wdio v9 and v10
-    specs: string[],
+    _capabilities: Parameters<NonNullable<Services.ServiceInstance["before"]>>[0],
+    _specs: string[],
     browserInstance: WebdriverIO.Browser,
   ): Promise<void> {
     log.debug("Executing before hook...");
     browserInstance.addCommand("getQUnitResults", getQUnitResults.bind(browserInstance));
     const script = await browserInstance.addInitScript(injectQUnitReport);
     script.on("data", (href: string) => {
+      if (href === "ERROR") {
+        throw new SevereServiceError(
+          "Unsupported QUnit version. This plugin requires QUnit 2.24.0 or newer, with QUnit.log and QUnit.on.",
+        );
+      }
       log.warn("QUnit reporter injected at", href);
     });
   }

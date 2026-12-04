@@ -7,6 +7,9 @@ export default defineConfig({
     suspicious: "warn",
     pedantic: "warn",
   },
+  options: {
+    typeAware: false,
+  },
   rules: {
     "jsdoc/require-param": "off",
     "jsdoc/require-returns": "off",

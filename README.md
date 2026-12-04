@@ -43,6 +43,8 @@ export const config = {
 
 Make sure the web server is up and running before executing the tests. `wdio` will not start the web server.
 
+The service requires QUnit 2.24.0 or newer.
+
 ### With .spec or .test files
 
 In your WebdriverIO test, you need to navigate to the QUnit HTML test page, then call `browser.getQUnitResults()`.
