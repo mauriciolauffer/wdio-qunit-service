@@ -10,8 +10,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         node-version: [22, 24]
+        wdio: [9, 10]
     permissions:
       checks: write
     steps:
@@ -25,6 +27,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
       - run: pnpm ci
+      # devDependencies pin WebdriverIO v10; downgrade in CI to cover the v9 peer range
+      - name: Use WebdriverIO v9
+        if: matrix.wdio == 9
+        run: pnpm add -D @wdio/cli@9 @wdio/config@9 @wdio/globals@9 @wdio/junit-reporter@9 @wdio/local-runner@9 @wdio/logger@9 @wdio/mocha-framework@9 @wdio/spec-reporter@9 @wdio/static-server-service@9 @wdio/types@9 webdriverio@9
       - run: pnpm run build
       - run: pnpm run test:wdio
       - run: pnpm run test:qunit
@@ -35,7 +41,7 @@ jobs:
         uses: dorny/test-reporter@v3
         if: always()
         with:
-          name: WDIO QUnit Service
+          name: WDIO QUnit Service (node ${{ matrix.node-version }}, wdio ${{ matrix.wdio }})
           path: test-results/results-*.xml
           reporter: jest-junit
       - run: pnpm run lint

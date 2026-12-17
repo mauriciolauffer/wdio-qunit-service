@@ -153,7 +153,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
@@ -171,7 +171,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
@@ -191,7 +191,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
@@ -231,7 +231,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
@@ -276,7 +276,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
@@ -327,7 +327,7 @@ describe("QUnitService", () => {
 
       const service = new QUnitService();
       await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        {} as unknown as import("@wdio/types").Capabilities.RequestedStandaloneCapabilities,
         [],
         browserInstance,
       );
