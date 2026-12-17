@@ -77,7 +77,7 @@ async function getQUnitResults(this: WebdriverIO.Browser): Promise<WdioQunitServ
 
 export default class QUnitService implements Services.ServiceInstance {
   async before(
-    capabilities: Capabilities.RequestedMultiremoteCapabilities,
+    capabilities: Capabilities.RequestedStandaloneCapabilities,
     specs: string[],
     browserInstance: WebdriverIO.Browser,
   ): Promise<void> {
