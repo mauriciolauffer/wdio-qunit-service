@@ -22,6 +22,11 @@ const { generateTestCases } = await import("../../src/mapper.js");
 
 import type WdioQunitService from "../../src/types/wdio.js";
 
+const flushPromises = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
 function makeAssertion(
   overrides?: Partial<WdioQunitService.AssertionReport>,
 ): WdioQunitService.AssertionReport {
@@ -189,5 +194,26 @@ describe("generateTestCases", () => {
     const suite = makeSuiteReport({ childSuites: [makeChildSuite({ tests: [test] })] });
     generateTestCases(suite);
     expect(expectMock).toHaveBeenCalled();
+  });
+
+  it("fails a test QUnit flagged as failed even without a failing assertion", async () => {
+    expectMock.mockClear();
+    const test = makeTest({ success: false, assertions: [makeAssertion()] });
+    generateTestCases(makeSuiteReport({ childSuites: [makeChildSuite({ tests: [test] })] }));
+    await flushPromises();
+    expect(expectMock).toHaveBeenCalledWith(false);
+  });
+
+  it("calls expect exactly once per assertion for consistent tests", async () => {
+    expectMock.mockClear();
+    const test = makeTest({
+      success: true,
+      assertions: [makeAssertion(), makeAssertion(), makeAssertion()],
+    });
+    generateTestCases(makeSuiteReport({ childSuites: [makeChildSuite({ tests: [test] })] }));
+    await flushPromises();
+    const perAssertionCalls = expectMock.mock.calls.filter(([value]) => value === true);
+    // 3 assertions + 1 for the injected reporter result (suite success)
+    expect(perAssertionCalls).toHaveLength(4);
   });
 });

@@ -1,3 +1,4 @@
+import { SevereServiceError } from "webdriverio";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type WdioQunitService from "../../src/types/wdio.js";
 
@@ -92,6 +93,17 @@ describe("getQUnitHtmlFiles", () => {
   it("handles mix of valid and invalid paths", () => {
     const valid = "http://localhost/test.html";
     expect(getQUnitHtmlFiles([valid, "not a url !!!"])).toEqual([valid]);
+  });
+
+  it.each(["javascript:alert(1)", "data:text/html,<h1>x</h1>", "ftp://host/test.html"])(
+    "rejects unsupported protocol %s",
+    (path) => {
+      expect(getQUnitHtmlFiles([path])).toEqual([]);
+    },
+  );
+
+  it("keeps file URLs", () => {
+    expect(getQUnitHtmlFiles(["file:///tmp/test.html"])).toEqual(["file:///tmp/test.html"]);
   });
 
   it("keeps multiple valid URLs", () => {
@@ -198,6 +210,48 @@ describe("QUnitService", () => {
 
       // should not throw
       expect(() => dataHandler?.("http://localhost/test.html")).not.toThrow();
+    });
+  });
+
+  describe("unsupported QUnit", () => {
+    async function setup() {
+      let dataHandler!: (href: string) => void;
+      const on = vi.fn((_event: string, cb: (href: string) => void) => {
+        dataHandler = cb;
+      });
+      const addCommand = vi.fn();
+      const browserInstance = {
+        addCommand,
+        addInitScript: vi.fn().mockResolvedValue({ on }),
+        waitUntil: vi.fn(),
+        execute: vi.fn().mockResolvedValue([]),
+      } as unknown as WebdriverIO.Browser;
+      await new QUnitService().before(
+        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
+        [],
+        browserInstance,
+      );
+      const command = (addCommand.mock.calls[0] as [string, () => Promise<unknown>])[1];
+      return { dataHandler, run: () => command.call(browserInstance) };
+    }
+
+    it("does not throw from the data listener, which WDIO can't handle", async () => {
+      const { dataHandler } = await setup();
+      expect(() => dataHandler("ERROR:2.20.0")).not.toThrow();
+    });
+
+    it("fails getQUnitResults with a clear message", async () => {
+      const { dataHandler, run } = await setup();
+      dataHandler("ERROR:2.20.0");
+      await expect(run()).rejects.toThrow(/Unsupported QUnit version \(found: 2\.20\.0\)/u);
+      await expect(run()).rejects.toBeInstanceOf(SevereServiceError);
+    });
+
+    it("recovers when a supported page is injected afterwards", async () => {
+      const { dataHandler, run } = await setup();
+      dataHandler("ERROR:2.20.0");
+      dataHandler("http://localhost/test.html");
+      await expect(run()).resolves.toEqual([]);
     });
   });
 

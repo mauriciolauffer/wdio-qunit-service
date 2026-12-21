@@ -1,23 +1,26 @@
 {
-  "version": 1,
   "skills": {
     "clean-code": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
+      "commit": "b73b14ee447e54fc4f8d65cd9319157aa8fa3a28",
+      "computedHash": "12447e66c9334fa608ab29b45ea8076770590d1ccbf2ee705c24cdf24496643d",
       "skillPath": "skills/clean-code/SKILL.md",
-      "computedHash": "74bf6ded4f61ddcb593e7a29beb96c284f888cbe0639ad6e23710447c36ff19a"
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "github"
     },
     "git-commit": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
+      "commit": "ff621dadd3b03a0494ee6cc1ed6a51972288839f",
+      "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
       "skillPath": "skills/git-commit/SKILL.md",
-      "computedHash": "8f5a47c99951ec09853abf3231c76f48caac5d6b84ea912dd4997e6996885c0b"
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
     },
     "refactor": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
+      "commit": "ff621dadd3b03a0494ee6cc1ed6a51972288839f",
+      "computedHash": "135501448a53aa6515fe0e1b72496947e5a24eb9493c3df4c929692fc4753da0",
       "skillPath": "skills/refactor/SKILL.md",
-      "computedHash": "87789a786b96f99ba0680e89345a975106e10e7db1071c7cdc2e76d507c449d6"
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

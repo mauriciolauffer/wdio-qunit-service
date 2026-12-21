@@ -13,28 +13,23 @@ export function injectQUnitReport(emit: (result: string) => void) {
         return value;
       },
       set(newValue: QUnit) {
-        if (newValue !== value) {
-          value = newValue;
-          const hasVersion = typeof value?.version === "string";
-          const hasLogApi = typeof value?.log === "function";
-          const hasEventApi = typeof value?.on === "function";
-          if (hasVersion && hasLogApi && hasEventApi) {
-            if (!isCompatibleQUnitVersion(value?.version) || !hasLogApi || !hasEventApi) {
-              emit("ERROR");
-              return;
-            }
-            createQunitReport();
-            emit(`${window.location.origin}${window.location.pathname}`);
-          } else {
-            emit("ERROR");
-          }
+        if (newValue === value) {
+          return;
         }
+        value = newValue;
+        if (!isSupportedQUnit(value)) {
+          // Same "ERROR:" prefix the service parses; can't be shared as this function runs in the browser
+          emit(`ERROR:${String(value?.version ?? "unknown")}`);
+          return;
+        }
+        createQunitReport();
+        emit(`${window.location.origin}${window.location.pathname}`);
       },
     });
   }
 
   /**
-   * Create a new custom QUnit Reporter
+   * Create the custom reporter (exposed as window._wdioQunitService) and hook it into QUnit
    */
   function createQunitReport() {
     const qunit = window.QUnit;
@@ -47,7 +42,7 @@ export function injectQUnitReport(emit: (result: string) => void) {
         tests: [],
       },
       suiteReport: {
-        suiteId: window.crypto.randomUUID(),
+        suiteId: `wdio${Date.now()}`,
         completed: false,
         success: false,
         runtime: 0,
@@ -64,18 +59,28 @@ export function injectQUnitReport(emit: (result: string) => void) {
     setQUnitCallbackEvents(qunit);
   }
 
+  /**
+   * QUnit must expose `version`, `log` and `on`, and be 2.24.0 or newer
+   */
+  function isSupportedQUnit(qunit: QUnit | null): boolean {
+    return (
+      typeof qunit?.version === "string" &&
+      typeof qunit.log === "function" &&
+      typeof qunit.on === "function" &&
+      isCompatibleQUnitVersion(qunit.version)
+    );
+  }
+
+  /**
+   * The minimum supported version is QUnit 2.24.0 (see README)
+   */
   function isCompatibleQUnitVersion(version: string): boolean {
-    const semanticVersion = version?.split(".");
-    if (Array.isArray(semanticVersion)) {
-      return false;
-    }
-    const major = Number(semanticVersion[1]);
-    const minor = Number(semanticVersion[2]);
+    const [major, minor] = version.split(".").map(Number);
     return major > 2 || (major === 2 && minor >= 24);
   }
 
   /**
-   * Set QUnit callback events
+   * Subscribe to QUnit events: `log` queues assertions, `testEnd` attaches them to their test, `runEnd` builds the final report
    */
   function setQUnitCallbackEvents(qunit: QUnit) {
     const pendingAssertions: WdioQunitService.AssertionDone[] = [];
@@ -90,22 +95,11 @@ export function injectQUnitReport(emit: (result: string) => void) {
     });
     qunit.on("runEnd", (runEnd) => {
       try {
-        window._wdioQunitService.suiteReport.tests = [];
-        window._wdioQunitService.suiteReport.childSuites = [];
-        if (!Array.isArray(runEnd.tests) || !Array.isArray(runEnd.childSuites)) {
-          throw new Error("QUnit runEnd did not provide the test suite structure.");
-        }
-        buildRunEndSuites(runEnd);
+        buildReportFromRunEnd(runEnd);
         setSuiteReport(runEnd);
       } catch (err) {
-        const details = err instanceof Error ? (err.stack ?? err.message) : String(err);
-        window._wdioQunitService.suiteReport.aborted =
-          "An error occurred while mapping the QUnit results; the process was aborted. Caused by: " +
-          details;
-        // In case of error, set Suite Report in the next tick to ensure the error is processed by QUnit
-        setTimeout(() => {
-          setSuiteReport(runEnd);
-        }, 10);
+        markReportAsAborted(err);
+        setSuiteReportAfterQUnitProcessesError(runEnd);
         throw err;
       } finally {
         window._wdioQunitService.collect.tests.length = 0;
@@ -115,7 +109,38 @@ export function injectQUnitReport(emit: (result: string) => void) {
   }
 
   /**
-   * Set QUnit Suite Report
+   * Reset the report and rebuild it from QUnit's runEnd suite tree
+   */
+  function buildReportFromRunEnd(runEnd: WdioQunitService.RunEndDetails): void {
+    const suiteReport = window._wdioQunitService.suiteReport;
+    suiteReport.tests = [];
+    suiteReport.childSuites = [];
+    if (!Array.isArray(runEnd.tests) || !Array.isArray(runEnd.childSuites)) {
+      throw new Error("QUnit runEnd did not provide the test suite structure.");
+    }
+    buildRunEndSuites(runEnd);
+  }
+
+  /**
+   * Record why the mapping failed, so the WDIO side can report it as "Execution Aborted"
+   */
+  function markReportAsAborted(err: unknown): void {
+    const details = err instanceof Error ? (err.stack ?? err.message) : String(err);
+    window._wdioQunitService.suiteReport.aborted =
+      "An error occurred while mapping the QUnit results; the process was aborted. Caused by: " +
+      details;
+  }
+
+  /**
+   * The report is completed in the next tick to ensure the error is processed by QUnit first
+   */
+  function setSuiteReportAfterQUnitProcessesError(runEnd: WdioQunitService.RunEndDetails): void {
+    const QUNIT_ERROR_PROCESSING_DELAY_MS = 10;
+    setTimeout(() => setSuiteReport(runEnd), QUNIT_ERROR_PROCESSING_DELAY_MS);
+  }
+
+  /**
+   * Mark the suite report as completed, copying name, runtime and status from QUnit's runEnd details
    */
   function setSuiteReport(runEnd: WdioQunitService.RunEndDetails) {
     const suiteReport = window._wdioQunitService.suiteReport;
@@ -207,8 +232,8 @@ export function injectQUnitReport(emit: (result: string) => void) {
           message: assertion.message,
           todo: !!assertion.todo,
           source: assertion.source,
-          actual: assertion.result ? true : assertion.actual,
-          expected: assertion.result ? true : assertion.expected,
+          actual: assertion.result ? true : window.QUnit?.dump.parse(assertion.actual),
+          expected: assertion.result ? true : window.QUnit?.dump.parse(assertion.expected),
           negative: !!assertion.negative,
         };
       });
@@ -216,7 +241,8 @@ export function injectQUnitReport(emit: (result: string) => void) {
   }
 
   /**
-   * Set QUnit Reporter at window parent in case of tests running in iframe
+   * Share the reporter with the parent window when tests run inside an iframe, so the top-level
+   * page exposes the results of every nested QUnit run. Silently skipped for cross-origin parents.
    */
   function setQunitReportParentWindow() {
     if (window.self !== window.parent) {

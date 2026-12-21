@@ -2,12 +2,17 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace WebdriverIO {
     interface Browser {
+      /**
+       * Wait for QUnit to finish in the current page and return its results.
+       * Added by the service; also registers the WDIO describe/it blocks mapped from them.
+       */
       getQUnitResults: () => Promise<WdioQunitService.SuiteReport[]>;
     }
   }
 
   interface Window {
     QUnit: QUnit | null;
+    /** Reporter injected by the service into every page that loads QUnit */
     _wdioQunitService: WdioQunitService.Reporter;
   }
 
