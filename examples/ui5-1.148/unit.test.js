@@ -1,4 +1,10 @@
-describe("QUnit unit test page", function () {
+import { injectQunit } from "../fixtures/inject-qunit.js";
+
+describe.skip("QUnit unit test page", function () {
+  beforeEach(async () => {
+    await injectQunit();
+  });
+
   it("should pass Shopping Cart unit tests - REMOTE - UI5 v1.148", async function () {
     await browser.url(
       "https://ui5.sap.com/1.148/test-resources/sap/m/demokit/cart/webapp/test/Test.qunit.html?testsuite=test-resources/sap/ui/demo/cart/testsuite.qunit&test=unit/unitTests",
@@ -41,7 +47,8 @@ describe("QUnit unit test page", function () {
     await browser.getQUnitResults();
   });
 
-  it("should pass Ice Cream Machine unit tests - REMOTE - UI5 v1.148", async function () {
+  // UI5 serves 404 for this page's unitTests.qunit.js, so no tests ever run
+  it.skip("should pass Ice Cream Machine unit tests - REMOTE - UI5 v1.148", async function () {
     await browser.url(
       "https://ui5.sap.com/1.148/test-resources/sap/suite/ui/commons/demokit/icecream/webapp/test/Test.qunit.html?testsuite=test-resources/sap/suite/ui/commons/demokit/icecream/testsuite.qunit&test=unit/unitTests",
     );

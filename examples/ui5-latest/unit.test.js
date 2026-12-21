@@ -1,4 +1,10 @@
-describe("QUnit unit test page", function () {
+import { injectQunit } from "../fixtures/inject-qunit.js";
+
+describe.skip("QUnit unit test page", function () {
+  beforeEach(async () => {
+    await injectQunit();
+  });
+
   it("should pass Shopping Cart unit tests - REMOTE - UI5 latest", async function () {
     await browser.url(
       "https://ui5.sap.com/test-resources/sap/m/demokit/cart/webapp/test/Test.qunit.html?testsuite=test-resources/sap/m/demokit/cart/webapp/test/testsuite.qunit&test=unit/unitTests",

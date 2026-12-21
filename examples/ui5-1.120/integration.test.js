@@ -1,4 +1,10 @@
+import { injectQunit } from "../fixtures/inject-qunit.js";
+
 describe("QUnit OPA5 integration test page", function () {
+  beforeEach(async () => {
+    await injectQunit();
+  });
+
   it.skip("should pass Shopping Cart integration tests - REMOTE - UI5 v1.120", async function () {
     // TODO: UI5 test taking too long to run
     await browser.url(

@@ -41,7 +41,7 @@ export const config = defineConfig({
   maxInstances: cpus().length || 4,
   logLevel: "warn",
   framework: "mocha",
-  waitforTimeout: 300000, // 5 minutes
+  waitforTimeout: 100000, // 5 minutes
 
   reporters: [
     "spec",
