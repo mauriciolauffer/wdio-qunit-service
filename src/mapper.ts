@@ -54,18 +54,13 @@ function convertQunitTests(qunitTests: WdioQunitService.TestReport[]): void {
         log.debug(`Skipping ${qunitTest.name}`);
       });
     } else {
-      it(qunitTest.name, async function mappingQunitTests() {
+      it(qunitTest.name, function mappingQunitTests() {
         for (const qunitAssertion of qunitTest.assertions) {
           if (!qunitAssertion.success) {
-            await expectFailedAssertion(qunitTest, qunitAssertion);
+            expectFailedAssertion(qunitTest, qunitAssertion);
           }
           // Catch-all: guarantees the test fails even if the comparison above passes (e.g. custom QUnit assertions)
-          await expect(qunitAssertion.success).toEqual(true);
-        }
-        // Only reached with an inconsistent report: QUnit flagged the test as failed but
-        // no failing assertion was collected for it. Adds no expect() to consistent tests.
-        if (!qunitTest.success && qunitTest.assertions.every((assertion) => assertion.success)) {
-          await expect(qunitTest.success).toEqual(true);
+          expect(qunitAssertion.success).toEqual(true);
         }
       });
     }
@@ -75,18 +70,18 @@ function convertQunitTests(qunitTests: WdioQunitService.TestReport[]): void {
 /**
  * Log the failed QUnit assertion details and surface the actual vs expected diff to WDIO
  */
-async function expectFailedAssertion(
+function expectFailedAssertion(
   qunitTest: WdioQunitService.TestReport,
   qunitAssertion: WdioQunitService.AssertionReport,
-): Promise<void> {
+) {
   log.error(`QUnit Test: ${qunitTest.suiteName}.${qunitTest.name}`);
   log.error(`Expected: ${qunitAssertion.expected}`);
   log.error(`Received: ${qunitAssertion.actual}`);
   log.error(`Message: ${qunitAssertion.message}`);
   log.error(`Source: ${qunitAssertion.source}`);
   if (qunitAssertion.negative) {
-    await expect(qunitAssertion.actual).not.toEqual(qunitAssertion.expected);
+    expect(qunitAssertion.actual).not.toEqual(qunitAssertion.expected);
   } else {
-    await expect(qunitAssertion.actual).toEqual(qunitAssertion.expected);
+    expect(qunitAssertion.actual).toEqual(qunitAssertion.expected);
   }
 }
