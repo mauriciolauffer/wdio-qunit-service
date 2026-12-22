@@ -28,18 +28,11 @@ jobs:
       - run: pnpm ci
       - name: Use WebdriverIO v${{ matrix.wdio-version }}
         if: matrix.wdio-version == 9
-        run: pnpm add -D @wdio/cli@9 @wdio/config@9 @wdio/globals@9 @wdio/junit-reporter@9 @wdio/local-runner@9 @wdio/logger@9 @wdio/mocha-framework@9 @wdio/spec-reporter@9 @wdio/static-server-service@9 @wdio/types@9
+        run: pnpm add -D @wdio/cli@9 @wdio/config@9 @wdio/globals@9 @wdio/junit-reporter@9 @wdio/local-runner@9 @wdio/logger@9 @wdio/mocha-framework@9 @wdio/spec-reporter@9 @wdio/static-server-service@9 @wdio/types@9 webdriverio@9
       - run: pnpm run build
       - run: pnpm run test:wdio
       - run: pnpm run test:qunit
       - run: pnpm run test:ui5:unit
       - run: pnpm run test:ui5:opa
       # - run: pnpm run test:no:specs
-      - name: Test Report
-        uses: dorny/test-reporter@v3
-        if: always()
-        with:
-          name: WDIO QUnit Service (node ${{ matrix.node-version }}, wdio ${{ matrix.wdio-version }})
-          path: test-results/results-*.xml
-          reporter: jest-junit
       - run: pnpm run lint
