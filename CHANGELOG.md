@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/mauriciolauffer/wdio-qunit-service/compare/v2.0.2...v2.0.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* add wdio v10 support ([#60](https://github.com/mauriciolauffer/wdio-qunit-service/issues/60)) ([6aa5d2b](https://github.com/mauriciolauffer/wdio-qunit-service/commit/6aa5d2be0bc8e6c2978faa695c3802950f14ef08))
+
 ## [2.0.2](https://github.com/mauriciolauffer/wdio-qunit-service/compare/v2.0.1...v2.0.2) (2026-06-13)
 
 
