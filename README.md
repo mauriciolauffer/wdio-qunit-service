@@ -22,6 +22,8 @@ After configuring `WebdriverIO`, install `wdio-qunit-service` as a devDependency
 npm install wdio-qunit-service --save-dev
 ```
 
+Supports `WebdriverIO` v9 and v10 (v10 requires Node.js >= 22.19).
+
 If you haven't configured `WebdriverIO` yet, check the official [documentation](https://webdriver.io/docs/gettingstarted) out.
 
 ## Configuration

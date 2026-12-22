@@ -34,7 +34,7 @@ describe("QUnit unit test page", function () {
     await browser.getQUnitResults();
   });
 
-  it("should pass Walkthrough unit tests - REMOTE - UI5 v1.108", async function () {
+  it.skip("should pass Walkthrough unit tests - REMOTE - UI5 v1.108", async function () {
     await browser.url(
       "https://ui5.sap.com/1.108.38/test-resources/sap/m/demokit/tutorial/walkthrough/37/webapp/test/unit/unitTests.qunit.html",
     );

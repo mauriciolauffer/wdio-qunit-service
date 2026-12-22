@@ -1,4 +1,4 @@
-import type { Capabilities, Services } from "@wdio/types";
+import type { Services } from "@wdio/types";
 import type WdioQunitService from "./types/wdio.js";
 import { join } from "node:path";
 import { URL } from "node:url";
@@ -77,7 +77,7 @@ async function getQUnitResults(this: WebdriverIO.Browser): Promise<WdioQunitServ
 
 export default class QUnitService implements Services.ServiceInstance {
   async before(
-    capabilities: Capabilities.RequestedMultiremoteCapabilities,
+    capabilities: unknown, // type renamed between wdio v9 and v10
     specs: string[],
     browserInstance: WebdriverIO.Browser,
   ): Promise<void> {
