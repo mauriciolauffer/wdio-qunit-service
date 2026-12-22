@@ -19,7 +19,7 @@ export function injectQUnitReport(emit: (result: string) => void) {
         value = newValue;
         if (!isSupportedQUnit(value)) {
           // Same "ERROR:" prefix the service parses; can't be shared as this function runs in the browser
-          emit(`ERROR:${String(value?.version ?? "unknown")}`);
+          emit(`ERROR:${value?.version ?? "unknown"}`);
           return;
         }
         createQunitReport();
@@ -136,7 +136,9 @@ export function injectQUnitReport(emit: (result: string) => void) {
    */
   function setSuiteReportAfterQUnitProcessesError(runEnd: WdioQunitService.RunEndDetails): void {
     const QUNIT_ERROR_PROCESSING_DELAY_MS = 10;
-    setTimeout(() => setSuiteReport(runEnd), QUNIT_ERROR_PROCESSING_DELAY_MS);
+    setTimeout(() => {
+      setSuiteReport(runEnd);
+    }, QUNIT_ERROR_PROCESSING_DELAY_MS);
   }
 
   /**

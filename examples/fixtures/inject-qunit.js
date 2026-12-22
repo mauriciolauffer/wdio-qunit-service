@@ -13,8 +13,10 @@ let qunitCss;
  * unsupported version.
  */
 export async function injectQunit() {
-  qunitJs ??= await (await fetch(QUNIT_V3_JS_URL)).text();
-  qunitCss ??= await (await fetch(QUNIT_V3_CSS_URL)).text();
+  [qunitJs, qunitCss] = await Promise.all([
+    qunitJs ?? fetch(QUNIT_V3_JS_URL).then((res) => res.text()),
+    qunitCss ?? fetch(QUNIT_V3_CSS_URL).then((res) => res.text()),
+  ]);
 
   const mocks = [
     ...["qunit-1.js", "qunit-2.js"].map((file) => ({
@@ -29,8 +31,10 @@ export async function injectQunit() {
     })),
   ];
 
-  for (const { file, body, contentType } of mocks) {
-    const mock = await browser.mock(`**/sap/ui/thirdparty/${file}*`);
-    mock.respond(body, { headers: { "content-type": contentType } });
-  }
+  await Promise.all(
+    mocks.map(async ({ file, body, contentType }) => {
+      const mock = await browser.mock(`**/sap/ui/thirdparty/${file}*`);
+      mock.respond(body, { headers: { "content-type": contentType } });
+    }),
+  );
 }

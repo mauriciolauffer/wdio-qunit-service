@@ -18,14 +18,14 @@ export function generateTestCases(qunitResults: WdioQunitService.SuiteReport) {
   }
   if (qunitResults.aborted) {
     describe(`Execution Aborted`, function mappingExecutionAborted() {
-      it("global failure", async function mappingExecutionAbortedFailure() {
-        await expect(qunitResults.aborted).toBeUndefined();
+      it("global failure", function mappingExecutionAbortedFailure() {
+        expect(qunitResults.aborted).toBeUndefined();
       });
     });
   }
   describe(`Injected WDIO QUnit Reporter`, function mappingQunitReporter() {
-    it(qunitResults.name, async function mappingQunitReporterSuccess() {
-      await expect(qunitResults.success).toEqual(true);
+    it(qunitResults.name, function mappingQunitReporterSuccess() {
+      expect(qunitResults.success).toEqual(true);
     });
   });
 }
@@ -75,8 +75,8 @@ function expectFailedAssertion(
   qunitAssertion: WdioQunitService.AssertionReport,
 ) {
   log.error(`QUnit Test: ${qunitTest.suiteName}.${qunitTest.name}`);
-  log.error(`Expected: ${qunitAssertion.expected}`);
-  log.error(`Received: ${qunitAssertion.actual}`);
+  log.error(`Expected: ${String(qunitAssertion.expected)}`);
+  log.error(`Received: ${String(qunitAssertion.actual)}`);
   log.error(`Message: ${qunitAssertion.message}`);
   log.error(`Source: ${qunitAssertion.source}`);
   if (qunitAssertion.negative) {

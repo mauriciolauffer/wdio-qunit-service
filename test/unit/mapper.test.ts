@@ -6,7 +6,9 @@ vi.mock("@wdio/logger", () => ({
 
 // The mapper calls describe/it/it.skip/expect as globals injected by the WDIO test runner.
 // We stub them on globalThis so the module can be imported and exercised without a real runner.
-const describeMock = vi.fn((name: string, fn: () => void) => fn());
+const describeMock = vi.fn((name: string, fn: () => void) => {
+  fn();
+});
 const itMock = vi.fn((_name: string, fn?: () => void) => fn?.());
 itMock.skip = vi.fn();
 const expectMock = vi.fn(() => ({

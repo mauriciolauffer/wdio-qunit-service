@@ -451,9 +451,9 @@ describe("injectQUnitReport", () => {
 
     it("marks the report as aborted, rethrows, and completes on the next tick", () => {
       const emitQUnit = setup();
-      expect(() => emitQUnit("runEnd", { status: "failed", runtime: 7, fullName: [] })).toThrow(
-        "did not provide the test suite structure",
-      );
+      expect(() => {
+        emitQUnit("runEnd", { status: "failed", runtime: 7, fullName: [] });
+      }).toThrow("did not provide the test suite structure");
 
       const report = win._wdioQunitService.suiteReport;
       expect(report.aborted).toContain("the process was aborted. Caused by: Error:");
@@ -473,7 +473,9 @@ describe("injectQUnitReport", () => {
           throw "boom";
         },
       };
-      expect(() => emitQUnit("runEnd", details)).toThrow("boom");
+      expect(() => {
+        emitQUnit("runEnd", details);
+      }).toThrow("boom");
       expect(win._wdioQunitService.suiteReport.aborted).toMatch(/Caused by: boom$/u);
     });
 
@@ -488,7 +490,9 @@ describe("injectQUnitReport", () => {
           throw error;
         },
       };
-      expect(() => emitQUnit("runEnd", details)).toThrow("no stack");
+      expect(() => {
+        emitQUnit("runEnd", details);
+      }).toThrow("no stack");
       expect(win._wdioQunitService.suiteReport.aborted).toMatch(/Caused by: no stack$/u);
     });
   });
@@ -542,7 +546,9 @@ describe("injectQUnitReport", () => {
       };
       const { qunit } = makeQUnit();
       injectQUnitReport(emit);
-      expect(() => assignQUnit(win, qunit)).not.toThrow();
+      expect(() => {
+        assignQUnit(win, qunit);
+      }).not.toThrow();
       expect(emit).toHaveBeenCalledWith("http://localhost/test.html");
     });
 
@@ -554,7 +560,9 @@ describe("injectQUnitReport", () => {
       };
       const { qunit } = makeQUnit();
       injectQUnitReport(emit);
-      expect(() => assignQUnit(win, qunit)).toThrow("unexpected");
+      expect(() => {
+        assignQUnit(win, qunit);
+      }).toThrow("unexpected");
     });
 
     it("rethrows DOMExceptions that are not SecurityErrors", () => {
@@ -565,7 +573,9 @@ describe("injectQUnitReport", () => {
       };
       const { qunit } = makeQUnit();
       injectQUnitReport(emit);
-      expect(() => assignQUnit(win, qunit)).toThrow("other");
+      expect(() => {
+        assignQUnit(win, qunit);
+      }).toThrow("other");
     });
   });
 });

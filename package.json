@@ -53,6 +53,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "oxfmt --check && oxlint",
     "lint:fix": "oxfmt && oxlint --fix",
+    "lint:type": "oxlint --type-aware src",
     "format": "oxfmt"
   },
   "devDependencies": {
