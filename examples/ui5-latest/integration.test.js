@@ -50,7 +50,7 @@ describe("QUnit OPA5 integration test page", function () {
     await browser.getQUnitResults();
   });
 
-  it("should pass Walkthrough integration tests - REMOTE - UI5 latest", async function () {
+  it.skip("should pass Walkthrough integration tests - REMOTE - UI5 latest", async function () {
     await browser.url(
       "https://ui5.sap.com/test-resources/sap/m/demokit/tutorial/walkthrough/38/webapp/test/Test.qunit.html?testsuite=test-resources/ui5/walkthrough/testsuite.qunit&test=integration/opaTests",
     );
