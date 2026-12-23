@@ -1,8 +1,12 @@
 import { injectQunit } from "../fixtures/inject-qunit.js";
 
 describe("QUnit OPA5 integration test page", function () {
-  beforeEach(async () => {
+  before(async () => {
     await injectQunit();
+  });
+
+  after(async () => {
+    await browser.mockRestoreAll();
   });
 
   it.skip("should pass Shopping Cart integration tests - REMOTE - UI5 v1.120", async function () {
