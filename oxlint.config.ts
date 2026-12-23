@@ -6,6 +6,10 @@ export default defineConfig({
     correctness: "error",
     suspicious: "warn",
     pedantic: "warn",
+    perf: "warn",
+  },
+  options: {
+    typeAware: false,
   },
   rules: {
     "jsdoc/require-param": "off",
@@ -18,6 +22,7 @@ export default defineConfig({
     "max-lines": "off",
     "no-shadow": "off",
     "jest/no-conditional-in-test": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
   },
   ignorePatterns: [
     "dist/",

@@ -3,6 +3,8 @@ import logger from "@wdio/logger";
 
 const log = logger("wdio-qunit-service");
 
+const UNNAMED_SUITE = "...";
+
 /**
  * Generate test cases from QUnit results
  */
@@ -10,20 +12,20 @@ export function generateTestCases(qunitResults: WdioQunitService.SuiteReport) {
   log.debug("Generating test cases...");
   convertQunitModules(qunitResults.childSuites);
   if (qunitResults.tests.length > 0) {
-    describe("...", function mappingQunitTestsWithoutModule() {
+    describe(UNNAMED_SUITE, function mappingQunitTestsWithoutModule() {
       convertQunitTests(qunitResults.tests);
     });
   }
   if (qunitResults.aborted) {
     describe(`Execution Aborted`, function mappingExecutionAborted() {
-      it("global failure", async function mappingQunitResultSuccess() {
-        await expect(qunitResults.aborted).toBeUndefined();
+      it("global failure", function mappingExecutionAbortedFailure() {
+        expect(qunitResults.aborted).toBeUndefined();
       });
     });
   }
   describe(`Injected WDIO QUnit Reporter`, function mappingQunitReporter() {
-    it(qunitResults.name, async function mappingQunitResultSuccess() {
-      await expect(qunitResults.success).toEqual(true);
+    it(qunitResults.name, function mappingQunitReporterSuccess() {
+      expect(qunitResults.success).toEqual(true);
     });
   });
 }
@@ -34,7 +36,7 @@ export function generateTestCases(qunitResults: WdioQunitService.SuiteReport) {
 function convertQunitModules(qunitModules: WdioQunitService.ChildSuite[]): void {
   for (const qunitChildSuite of qunitModules) {
     log.debug(`Creating "describe" ${qunitChildSuite.name}`);
-    describe(qunitChildSuite.name || "...", function mappingQunitModules() {
+    describe(qunitChildSuite.name || UNNAMED_SUITE, function mappingQunitModules() {
       convertQunitTests(qunitChildSuite.tests);
       convertQunitModules(qunitChildSuite.childSuites);
     });
@@ -52,24 +54,34 @@ function convertQunitTests(qunitTests: WdioQunitService.TestReport[]): void {
         log.debug(`Skipping ${qunitTest.name}`);
       });
     } else {
-      it(qunitTest.name, async function mappingQunitTests() {
+      it(qunitTest.name, function mappingQunitTests() {
         for (const qunitAssertion of qunitTest.assertions) {
-          log.debug(`Creating "expect" ${qunitTest.name}.${qunitAssertion?.message}`);
           if (!qunitAssertion.success) {
-            log.error(`QUnit Test: ${qunitTest.suiteName}.${qunitTest.name}`);
-            log.error(`Expected: ${qunitAssertion.expected}`);
-            log.error(`Received: ${qunitAssertion.actual}`);
-            log.error(`Message: ${qunitAssertion.message}`);
-            log.error(`Source: ${qunitAssertion.source}`);
-            if (qunitAssertion.negative) {
-              await expect(qunitAssertion.actual).not.toEqual(qunitAssertion.expected);
-            } else {
-              await expect(qunitAssertion.actual).toEqual(qunitAssertion.expected);
-            }
+            expectFailedAssertion(qunitTest, qunitAssertion);
           }
-          await expect(qunitAssertion.success).toEqual(true); // It also works as a failsafe to catch-all
+          // Catch-all: guarantees the test fails even if the comparison above passes (e.g. custom QUnit assertions)
+          expect(qunitAssertion.success).toEqual(true);
         }
       });
     }
+  }
+}
+
+/**
+ * Log the failed QUnit assertion details and surface the actual vs expected diff to WDIO
+ */
+function expectFailedAssertion(
+  qunitTest: WdioQunitService.TestReport,
+  qunitAssertion: WdioQunitService.AssertionReport,
+) {
+  log.error(`QUnit Test: ${qunitTest.suiteName}.${qunitTest.name}`);
+  log.error(`Expected: ${String(qunitAssertion.expected)}`);
+  log.error(`Received: ${String(qunitAssertion.actual)}`);
+  log.error(`Message: ${qunitAssertion.message}`);
+  log.error(`Source: ${qunitAssertion.source}`);
+  if (qunitAssertion.negative) {
+    expect(qunitAssertion.actual).not.toEqual(qunitAssertion.expected);
+  } else {
+    expect(qunitAssertion.actual).toEqual(qunitAssertion.expected);
   }
 }

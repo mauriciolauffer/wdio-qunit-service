@@ -1,13 +1,22 @@
 // Using all examples from QUnit API help - https://qunitjs.com/api/assert
-
-QUnit.test("Should pass assert.closeTo", (assert) => {
-  const x = 0.1 + 0.2; // 0.30000000000000004
-  // passing: must be between 0.299 and 0.301
-  assert.closeTo?.(x, 500, 1);
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+QUnit.log((data) => {
+  console.dir(data);
+});
+QUnit.test.skip?.("Should skip this test", (assert) => {
+  assert.ok(false, "Ensure the test is not executed");
 });
 
-QUnit.test("Should pass assert.deepEqual", (assert) => {
+QUnit.test("Should fail assert.closeTo", (assert) => {
+  const x = 0.1 + 0.2; // 0.30000000000000004
+  // passing: must be between 0.299 and 0.301
+  assert.closeTo?.(x, 0.3, 0.001);
+  const y = 20.13;
+  // passing: must be between 20.05 and 20.15 inclusive
+  assert.closeTo?.(y, 20.1, 0.05);
+  assert.ok(false, "Ensure at least 1 assertion is always present");
+});
+
+QUnit.test("Should fail assert.deepEqual", (assert) => {
   function makeComplexObject(name, extra, country) {
     var children = new Set();
     children.add("Alice");
@@ -22,53 +31,50 @@ QUnit.test("Should pass assert.deepEqual", (assert) => {
       },
     };
   }
-  var result = makeComplexObject("Marty", "Bob", "UK");
+  var result = makeComplexObject("NOPE", "Bob", "UK");
   // Succeeds!
   // While each object is distinct by strict equality (identity),
   // every property, array, object, etc has equal values.
   assert.deepEqual(result, {
-    name: "Marty XXXXXX",
+    name: "Marty",
     children: new Set(["Alice", "Bob"]),
     location: { country: "UK", nearestCapital: "London" },
   });
 });
 
-QUnit.test("Should pass assert.equal", (assert) => {
-  assert.equal(1, "2", "String '1' and number 1 have the same value");
+QUnit.test("Should fail assert.equal", (assert) => {
+  assert.equal(1, "111", "String '1' and number 1 have the same value");
 });
 
-QUnit.test("Should pass assert.expect", (assert) => {
-  assert.ok(true);
-  assert.expect(2);
-});
-
-QUnit.test("Should pass assert.false", (assert) => {
-  assert.false?.(true, "boolean false");
-  assert.ok(true, "Ensure at least 1 assertion is always present");
-});
-
-QUnit.test.skip?.("Should skip test", (assert) => {
+QUnit.test("Should fail assert.expect", (assert) => {
   assert.ok(false);
+  assert.expect(1);
 });
 
-QUnit.test("Should pass assert.notDeepEqual", (assert) => {
+QUnit.test("Should fail assert.false", (assert) => {
+  assert.false?.(false, "boolean false");
+  assert.ok(false, "Ensure at least 1 assertion is always present");
+});
+
+QUnit.test("Should fail assert.notDeepEqual", (assert) => {
   const result = { foo: "yep" };
   // succeeds, objects are similar but have a different foo value.
-  assert.ok(true);
   assert.notDeepEqual(result, { foo: "yep" });
 });
 
-QUnit.test("Should pass assert.notEqual", (assert) => {
-  const result = 2;
-  // succeeds, 1 and 2 are different.
+QUnit.test("Should fail assert.notEqual", (assert) => {
+  const result = "2";
+  // fails, "2" and 2 are equal.
   assert.notEqual(result, 2);
 });
 
-QUnit.test("Should pass assert.notOk", (assert) => {
-  assert.notOk(true, "boolean false");
+QUnit.test("Should fail assert.notOk", (assert) => {
+  assert.notOk(true, "boolean true");
+  assert.notOk("1", "some string");
+  assert.notOk(1, "some number");
 });
 
-QUnit.test("Should pass assert.notPropContains", (assert) => {
+QUnit.test("Should fail assert.notPropContains", (assert) => {
   const result = {
     foo: 0,
     vehicle: {
@@ -81,13 +87,20 @@ QUnit.test("Should pass assert.notPropContains", (assert) => {
   // succeeds, property "timeCircuits" is actually "on"
   assert.notPropContains?.(result, {
     vehicle: {
-      timeCircuits: "on",
+      timeCircuits: "off",
     },
   });
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+
+  // succeeds, property "wings" is not in the object
+  assert.notPropContains?.(result, {
+    vehicle: {
+      wings: "flapping",
+    },
+  });
+  assert.ok(false, "Ensure at least 1 assertion is always present");
 });
 
-QUnit.test("Should pass assert.notPropEqual", (assert) => {
+QUnit.test("Should fail assert.notPropEqual", (assert) => {
   class Foo {
     constructor() {
       this.x = "1";
@@ -100,23 +113,24 @@ QUnit.test("Should pass assert.notPropEqual", (assert) => {
   // succeeds, only own property values are compared (using strict equality),
   // and property "x" is indeed not equal (string instead of number).
   assert.notPropEqual?.(foo, {
-    x: "1",
+    x: 1,
     y: 2,
   });
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+  assert.ok(false, "Ensure at least 1 assertion is always present");
 });
 
-QUnit.test("Should pass assert.notStrictEqual", (assert) => {
+QUnit.test("Should fail assert.notStrictEqual", (assert) => {
   const result = "2";
-  // succeeds, while the number 2 and string 2 are similar, they are strictly different.
   assert.notStrictEqual(result, "2");
 });
 
-QUnit.test("Should pass assert.ok", (assert) => {
+QUnit.test("Should fail assert.ok", (assert) => {
   assert.ok(false, "boolean true");
+  assert.ok("foo", "non-empty string");
+  assert.ok(1, "number one");
 });
 
-QUnit.test("Should pass assert.propContains", (assert) => {
+QUnit.test("Should fail assert.propContains", (assert) => {
   const result = {
     foo: 0,
     vehicle: {
@@ -127,13 +141,13 @@ QUnit.test("Should pass assert.propContains", (assert) => {
     quux: 1,
   };
   assert.propContains?.(result, {
-    foo: 1,
+    foo: 0,
     vehicle: { fluxCapacitor: "fluxing" },
   });
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+  assert.ok(false, "Ensure at least 1 assertion is always present");
 });
 
-QUnit.test("Should pass assert.propEqual", (assert) => {
+QUnit.test("Should fail assert.propEqual", (assert) => {
   class Foo {
     constructor() {
       this.x = 1;
@@ -146,29 +160,33 @@ QUnit.test("Should pass assert.propEqual", (assert) => {
   // succeeds, own properties are strictly equal,
   // and inherited properties (such as which constructor) are ignored.
   assert.propEqual?.(foo, {
-    x: 2,
+    x: 1,
     y: 2,
   });
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+  assert.ok(false, "Ensure at least 1 assertion is always present");
 });
 
-QUnit.test.skip("Should pass assert.rejects", (assert) => {
-  assert.rejects?.(Promise.resolve("ERROR"));
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+QUnit.test("Should fail assert.rejects", (assert) => {
+  assert.rejects?.(Promise.reject(new Error("some error")));
+  assert.ok(false, "Ensure at least 1 assertion is always present");
 });
 
-QUnit.test("Should pass assert.strictEqual", (assert) => {
+QUnit.test("Should fail assert.strictEqual", (assert) => {
   const result = 2;
-  assert.strictEqual(result, 333);
+  assert.strictEqual(result, "2");
 });
 
-QUnit.test.skip("Should pass assert.throws", (assert) => {
+QUnit.test("Should fail assert.throws", (assert) => {
   assert.throws(function () {
-    throw new Error("boo");
+    new Error("boo");
   });
 });
 
-QUnit.test("Should pass assert.true", (assert) => {
-  assert.true?.(false, "boolean true");
-  assert.ok(true, "Ensure at least 1 assertion is always present");
+QUnit.test("Should fail assert.true", (assert) => {
+  assert.true?.(true, "boolean true");
+  assert.ok(false, "Ensure at least 1 assertion is always present");
+});
+
+QUnit.test.skip?.("Should NOT fail when assert a function", (assert) => {
+  assert.notEqual(QUnit.test, undefined, "Ensure it does not fail when assert a functions");
 });

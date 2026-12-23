@@ -2,60 +2,34 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace WebdriverIO {
     interface Browser {
-      getQUnitResults: () => Promise<WdioQunitService.SuiteReport>;
+      /**
+       * Wait for QUnit to finish in the current page and return its results.
+       * Added by the service; also registers the WDIO describe/it blocks mapped from them.
+       */
+      getQUnitResults: () => Promise<WdioQunitService.SuiteReport[]>;
     }
   }
 
   interface Window {
     QUnit: QUnit | null;
+    /** Reporter injected by the service into every page that loads QUnit */
     _wdioQunitService: WdioQunitService.Reporter;
   }
 
   interface QUnit {
-    on(
-      eventName: string,
-      callback: (details: WdioQunitService.SuiteReport) => void | Promise<void>,
-    ): void;
-    config: WdioQunitService.ExtendedConfig;
+    on(eventName: "runEnd", callback: (details: WdioQunitService.RunEndDetails) => void): void;
+    on(eventName: "testEnd", callback: (details: WdioQunitService.TestEndDetails) => void): void;
   }
 }
 
 // eslint-disable-next-line
 declare namespace WdioQunitService {
-  interface ExtendedConfig extends Config {
-    started: number;
-    stats: Stats;
-    modules: Module[];
-    queue: [];
-    pq: ProcessingQueue;
-  }
-
   interface Reporter {
     collect: {
-      modules: WdioQunitService.ModuleDone[];
-      tests: WdioQunitService.TestDone[];
-      assertions: WdioQunitService.AssertionDone[];
-    };
-    suiteReport: WdioQunitService.SuiteReport;
-    results: WdioQunitService.SuiteReport[];
-  }
-
-  interface ProcessingQueue {
-    finished: boolean;
-  }
-
-  interface Stats {
-    all: number;
-    bad: number;
-  }
-
-  interface Module {
-    name: string;
-    stats: {
-      all: number;
-      bad: number;
+      tests: CollectedTest[];
     };
     suiteReport: SuiteReport;
+    results: SuiteReport[];
   }
 
   interface SuiteReport {
@@ -97,25 +71,61 @@ declare namespace WdioQunitService {
     negative: boolean;
   }
 
-  interface ModuleDone extends QUnit.ModuleDoneDetails {
-    success: boolean;
-    tests: TestReport[];
-    childSuites: ChildSuite[];
-  }
-
-  interface TestDone extends QUnit.TestDoneDetails {
-    testId: string;
-    success: boolean;
-    skipped: boolean;
-    source: string;
-    assertions: AssertionDone[];
-  }
-
   interface AssertionDone extends QUnit.LogDetails {
     testId: string;
     todo: boolean;
     negative: boolean;
   }
+
+  interface CollectedTest {
+    fullName: string[];
+    assertions: AssertionDone[];
+  }
+
+  type RunEndStatus = "passed" | "failed";
+  type TestStatus = RunEndStatus | "skipped" | "todo";
+
+  interface RunEndDetails {
+    status: RunEndStatus;
+    runtime: number;
+    name?: string;
+    fullName: string[];
+    tests: RunEndTestDetails[];
+    childSuites: RunEndChildSuiteDetails[];
+    testCounts: RunEndTestCounts;
+  }
+
+  interface RunEndTestCounts {
+    passed: number;
+    failed: number;
+    skipped: number;
+    todo: number;
+    total: number;
+  }
+
+  type RunEndChildSuiteDetails = RunEndDetails & { name: string };
+
+  interface RunEndTestDetails extends Omit<
+    RunEndDetails,
+    "tests" | "childSuites" | "testCounts" | "status"
+  > {
+    name: string;
+    status: TestStatus;
+    suiteName: string;
+    errors: RunEndAssertionDetails[];
+    assertions: RunEndAssertionDetails[];
+  }
+
+  interface RunEndAssertionDetails {
+    passed?: boolean;
+    message?: string;
+    todo?: boolean;
+    stack?: string;
+    actual?: unknown;
+    expected?: unknown;
+  }
+
+  type TestEndDetails = Pick<RunEndTestDetails, "fullName" | "assertions">;
 
   type ServiceOption =
     | WebdriverIO.ServiceOption

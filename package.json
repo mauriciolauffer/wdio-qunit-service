@@ -30,8 +30,8 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
   "scripts": {
@@ -52,44 +52,39 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "oxfmt --check && oxlint",
-    "lint:fix": "oxlint --fix",
+    "lint:fix": "oxfmt && oxlint --fix",
+    "lint:type": "oxlint --type-aware src",
     "format": "oxfmt"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "^25.9.2",
+    "@types/node": "^26.6.12",
     "@types/qunit": "^2.19.14",
-    "@vitest/coverage-v8": "^4.1.8",
-    "@wdio/cli": "^10.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "@wdio/config": "^10.2.0",
-    "@wdio/globals": "^10.2.0",
     "@wdio/junit-reporter": "^10.2.0",
-    "@wdio/local-runner": "^10.2.0",
-    "@wdio/logger": "^10.2.0",
-    "@wdio/mocha-framework": "^10.2.0",
-    "@wdio/spec-reporter": "^10.2.0",
     "@wdio/static-server-service": "^10.2.0",
     "@wdio/types": "^10.2.0",
-    "oxfmt": "^0.54.0",
-    "oxlint": "^1.69.0",
-    "ts-node": "^10.9.2",
-    "tsx": "^4.22.4",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.8",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "tsrs": "7.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
     "wdio-monocart-service": "^1.0.3",
     "wdio-qunit-service": "link:"
   },
   "peerDependencies": {
-    "@wdio/cli": "^9 || ^10",
-    "@wdio/globals": "^9 || ^10",
-    "@wdio/local-runner": "^9 || ^10",
-    "@wdio/logger": "^9 || ^10",
-    "@wdio/mocha-framework": "^9 || ^10",
-    "@wdio/spec-reporter": "^9 || ^10",
-    "webdriverio": "^9 || ^10"
+    "@wdio/cli": "^10",
+    "@wdio/globals": "^10",
+    "@wdio/local-runner": "^10",
+    "@wdio/logger": "^10",
+    "@wdio/mocha-framework": "^10",
+    "@wdio/spec-reporter": "^10",
+    "webdriverio": "^10"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
-  "packageManager": "pnpm@11.5.2"
+  "packageManager": "pnpm@12.30.1"
 }

@@ -6,12 +6,15 @@ vi.mock("@wdio/logger", () => ({
 
 // The mapper calls describe/it/it.skip/expect as globals injected by the WDIO test runner.
 // We stub them on globalThis so the module can be imported and exercised without a real runner.
-const describeMock = vi.fn((name: string, fn: () => void) => fn());
-const itMock = vi.fn((_name: string, fn?: () => Promise<void>) => fn?.());
+const describeMock = vi.fn((name: string, fn: () => void) => {
+  fn();
+});
+const itMock = vi.fn((_name: string, fn?: () => void) => fn?.());
 itMock.skip = vi.fn();
 const expectMock = vi.fn(() => ({
   toEqual: vi.fn(),
   toBeUndefined: vi.fn(),
+  not: { toEqual: vi.fn() },
 }));
 
 (globalThis as unknown as Record<string, unknown>).describe = describeMock;
@@ -189,5 +192,17 @@ describe("generateTestCases", () => {
     const suite = makeSuiteReport({ childSuites: [makeChildSuite({ tests: [test] })] });
     generateTestCases(suite);
     expect(expectMock).toHaveBeenCalled();
+  });
+
+  it("calls expect exactly once per assertion for consistent tests", () => {
+    expectMock.mockClear();
+    const test = makeTest({
+      success: true,
+      assertions: [makeAssertion(), makeAssertion(), makeAssertion()],
+    });
+    generateTestCases(makeSuiteReport({ childSuites: [makeChildSuite({ tests: [test] })] }));
+    const perAssertionCalls = expectMock.mock.calls.filter(([value]) => value === true);
+    // 3 assertions + 1 for the injected reporter result (suite success)
+    expect(perAssertionCalls).toHaveLength(4);
   });
 });

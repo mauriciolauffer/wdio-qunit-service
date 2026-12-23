@@ -1,8 +1,11 @@
+import { SevereServiceError } from "webdriverio";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type WdioQunitService from "../../src/types/wdio.js";
 
 // generateTestCases (called by getQUnitResults) uses Mocha globals injected by WDIO at runtime.
-const describeMock = vi.fn((_name: string, fn: () => void) => fn());
+const describeMock = vi.fn((_name: string, fn: () => void) => {
+  fn();
+});
 const itMock = vi.fn((_name: string, fn?: () => Promise<void>) => fn?.()) as typeof vi.fn & {
   skip: ReturnType<typeof vi.fn>;
 };
@@ -94,6 +97,17 @@ describe("getQUnitHtmlFiles", () => {
     expect(getQUnitHtmlFiles([valid, "not a url !!!"])).toEqual([valid]);
   });
 
+  it.each(["javascript:alert(1)", "data:text/html,<h1>x</h1>", "ftp://host/test.html"])(
+    "rejects unsupported protocol %s",
+    (path) => {
+      expect(getQUnitHtmlFiles([path])).toEqual([]);
+    },
+  );
+
+  it("keeps file URLs", () => {
+    expect(getQUnitHtmlFiles(["file:///tmp/test.html"])).toEqual(["file:///tmp/test.html"]);
+  });
+
   it("keeps multiple valid URLs", () => {
     const paths = ["http://localhost/a.html", "http://localhost/b.html"];
     expect(getQUnitHtmlFiles(paths)).toEqual(paths);
@@ -120,7 +134,7 @@ describe("QUnitService", () => {
     it("does not modify sharedContext when no services configured", async () => {
       const { sharedContext } = await import("../../src/sharedContext.js");
       const service = new QUnitService();
-      service.beforeSession({} as unknown as Omit<WebdriverIO.Config, "capabilities">);
+      service.beforeSession({});
       expect(sharedContext.qunitHtmlFiles).toEqual([]);
     });
 
@@ -152,11 +166,7 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       expect(addCommand).toHaveBeenCalledWith("getQUnitResults", expect.any(Function));
       expect(addInitScript).toHaveBeenCalled();
@@ -170,11 +180,7 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       expect(on).toHaveBeenCalledWith("data", expect.any(Function));
     });
@@ -190,14 +196,50 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       // should not throw
       expect(() => dataHandler?.("http://localhost/test.html")).not.toThrow();
+    });
+  });
+
+  describe("unsupported QUnit", () => {
+    async function setup() {
+      let dataHandler!: (href: string) => void;
+      const on = vi.fn((_event: string, cb: (href: string) => void) => {
+        dataHandler = cb;
+      });
+      const addCommand = vi.fn();
+      const browserInstance = {
+        addCommand,
+        addInitScript: vi.fn().mockResolvedValue({ on }),
+        waitUntil: vi.fn(),
+        execute: vi.fn().mockResolvedValue([]),
+      } as unknown as WebdriverIO.Browser;
+      await new QUnitService().before({}, [], browserInstance);
+      const command = (addCommand.mock.calls[0] as [string, () => Promise<unknown>])[1];
+      return { dataHandler, run: () => command.call(browserInstance) };
+    }
+
+    it("does not throw from the data listener, which WDIO can't handle", async () => {
+      const { dataHandler } = await setup();
+      expect(() => {
+        dataHandler("ERROR:2.20.0");
+      }).not.toThrow();
+    });
+
+    it("fails getQUnitResults with a clear message", async () => {
+      const { dataHandler, run } = await setup();
+      dataHandler("ERROR:2.20.0");
+      await expect(run()).rejects.toThrow(/Unsupported QUnit version \(found: 2\.20\.0\)/u);
+      await expect(run()).rejects.toBeInstanceOf(SevereServiceError);
+    });
+
+    it("recovers when a supported page is injected afterwards", async () => {
+      const { dataHandler, run } = await setup();
+      dataHandler("ERROR:2.20.0");
+      dataHandler("http://localhost/test.html");
+      await expect(run()).resolves.toEqual([]);
     });
   });
 
@@ -230,11 +272,7 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       // extract the registered command and call it bound to the browser instance
       const registeredFn = (
@@ -275,11 +313,7 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       const registeredFn = (
         addCommand.mock.calls[0] as [string, () => Promise<WdioQunitService.SuiteReport[]>]
@@ -326,11 +360,7 @@ describe("QUnitService", () => {
       (globalThis as unknown as { browser: unknown }).browser = browserInstance;
 
       const service = new QUnitService();
-      await service.before(
-        {} as unknown as import("@wdio/types").Capabilities.RequestedMultiremoteCapabilities,
-        [],
-        browserInstance,
-      );
+      await service.before({}, [], browserInstance);
 
       const registeredFn = (
         addCommand.mock.calls[0] as [string, () => Promise<WdioQunitService.SuiteReport[]>]

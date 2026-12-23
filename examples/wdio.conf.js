@@ -9,14 +9,13 @@ export const config = defineConfig({
     "ui5-1.108": ["./ui5-1.108/**/*.test.js"],
     "ui5-1.120": ["./ui5-1.120/**/*.test.js"],
     "ui5-1.136": ["./ui5-1.136/**/*.test.js"],
+    "ui5-1.148": ["./ui5-1.148/**/*.test.js"],
     "ui5-latest": ["./ui5-latest/**/*.test.js"],
     "wdio-cjs": ["./wdio-cjs/**/*.test.cjs"],
     "wdio-esm": ["./wdio-esm/**/*.test.js"],
     "wdio-features": ["./wdio-features/**/*.test.ts"],
-    "qunit-v1.18": ["./qunit-v1.18/**/*.test.ts"],
-    "qunit-v1.23": ["./qunit-v1.23/**/*.test.ts"],
-    "qunit-v2.3": ["./qunit-v2.3/**/*.test.ts"],
-    "qunit-v2.22": ["./qunit-v2.22/**/*.test.ts"],
+    "qunit-v2.24": ["./qunit-v2.24/**/*.test.ts"],
+    "qunit-v3.0": ["./qunit-v3.0/**/*.test.ts"],
     "qunit-iframes": ["./qunit-iframes/unit.test.ts"],
     "qunit-preconfig": ["./qunit-preconfiguration/unit.test.ts"],
     "qunit-fail": ["./qunit-fail/unit.test.ts"],
@@ -42,7 +41,7 @@ export const config = defineConfig({
   maxInstances: cpus().length || 4,
   logLevel: "warn",
   framework: "mocha",
-  waitforTimeout: 300000, // 5 minutes
+  waitforTimeout: 100000, // 5 minutes
 
   reporters: [
     "spec",

@@ -22,9 +22,24 @@ After configuring `WebdriverIO`, install `wdio-qunit-service` as a devDependency
 npm install wdio-qunit-service --save-dev
 ```
 
-Supports `WebdriverIO` v9 and v10 (v10 requires Node.js >= 22.19).
+Requirements:
+
+- `WebdriverIO` v10
+- Node.js >= 24
+- `QUnit` 2.24.0 or newer (v2 and v3). `QUnit` 1.x and older v2 releases are not supported.
 
 If you haven't configured `WebdriverIO` yet, check the official [documentation](https://webdriver.io/docs/gettingstarted) out.
+
+## Upgrading to v3
+
+Breaking changes:
+
+- `WebdriverIO` v9 is no longer supported. Upgrade to v10.
+- Node.js >= 24 is required.
+- `QUnit` 1.x and v2 releases older than 2.24.0 are no longer supported. Pages loading them make `getQUnitResults()` fail with `UnsupportedQUnitError`. UI5 apps bundling an older `QUnit` must inject a newer one.
+- `browser.getQUnitResults()` now resolves to an array of suite reports (`SuiteReport[]`) instead of a single `SuiteReport`.
+- `paths` entries must be `http:`, `https:` or `file:` URLs (absolute, or relative to `baseUrl`). Other entries are skipped with a warning.
+- CommonJS was already dropped in v2: the service is ESM only.
 
 ## Configuration
 
@@ -43,6 +58,8 @@ export const config = {
 
 Make sure the web server is up and running before executing the tests. `wdio` will not start the web server.
 
+The service requires QUnit 2.24.0 or newer. Pages running QUnit 3 work, but note QUnit 3 times out each test after 3000 ms by default (v2 never did). Set `QUnit.config.testTimeout` if your tests are slower.
+
 ### With .spec or .test files
 
 In your WebdriverIO test, you need to navigate to the QUnit HTML test page, then call `browser.getQUnitResults()`.
@@ -56,6 +73,8 @@ describe("QUnit test page", () => {
 });
 ```
 
+`getQUnitResults()` waits for QUnit to finish, registers the matching `describe`/`it` blocks and resolves to an array of suite reports (`SuiteReport[]`).
+
 It's recommended to have one WebdriverIO test file per QUnit HTML test page. This ensures the tests will run in parallel and fully isolated.
 
 ### Configuration only, no .spec or .test files
@@ -66,7 +85,7 @@ If you don't want to create spec/test files, you can pass a list of QUnit HTML f
 // wdio.conf.js
 export const config = {
   // ...
-  baseUrl: 'http://localhost:8080',
+  baseUrl: "http://localhost:8080",
   services: [
     ['qunit', {
       paths: [
@@ -78,6 +97,8 @@ export const config = {
   // ...
 };
 ```
+
+Paths can be absolute or relative to `baseUrl`. Only `http:`, `https:` and `file:` URLs are accepted.
 
 ### Test results
 
@@ -94,21 +115,13 @@ Straight forward [example](./examples/openui5-sample-app/) using the well known 
 
 - Create a configuration file: [wdio.conf.js](./examples/openui5-sample-app/webapp/test/wdio.conf.js)
 
-- Tell `wdio` where to find the QUnit test files:
-
-- - Include the QUnit files to the [service configuration](./examples/openui5-sample-app-no-specs/webapp/test/wdio.conf.js)
-- - or
-- - Create a WebdriverIO test file for [unit tests](./examples/openui5-sample-app/webapp/test/unit/unit.test.js) and another for [OPA5 tests](./examples/openui5-sample-app/webapp/test/integration/opa.test.js)
+- Tell `wdio` where to find the QUnit test files, either:
+  - Include the QUnit files to the [service configuration](./examples/openui5-sample-app-no-specs/webapp/test/wdio.conf.js), or
+  - Create a WebdriverIO test file for [unit tests](./examples/openui5-sample-app/webapp/test/unit/unit.test.js) and another for [OPA5 tests](./examples/openui5-sample-app/webapp/test/integration/opa.test.js)
 
 - The web server must be running before executing the tests
 
 - Run it $ `wdio run webapp/test/wdio.conf.js`
-
-## Author
-
-Mauricio Lauffer
-
-- LinkedIn: [https://www.linkedin.com/in/mauriciolauffer](https://www.linkedin.com/in/mauriciolauffer)
 
 ## License
 

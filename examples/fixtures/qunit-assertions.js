@@ -1,5 +1,7 @@
 // Using all examples from QUnit API help - https://qunitjs.com/api/assert
-
+QUnit.log((data) => {
+  console.dir(data);
+});
 QUnit.test.skip?.("Should skip this test", (assert) => {
   assert.ok(false, "Ensure the test is not executed");
 });
@@ -169,7 +171,7 @@ QUnit.test("Should pass assert.propEqual", (assert) => {
 });
 
 QUnit.test("Should pass assert.rejects", (assert) => {
-  assert.rejects?.(Promise.reject("some error"));
+  assert.rejects?.(Promise.reject(new Error("some error")));
   assert.ok(true, "Ensure at least 1 assertion is always present");
 });
 

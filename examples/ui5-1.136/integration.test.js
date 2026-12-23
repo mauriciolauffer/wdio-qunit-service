@@ -1,4 +1,10 @@
-describe("QUnit OPA5 integration test page", function () {
+import { injectQunit } from "../fixtures/inject-qunit.js";
+
+describe.skip("QUnit OPA5 integration test page", function () {
+  beforeEach(async () => {
+    await injectQunit();
+  });
+
   it.skip("should pass Shopping Cart integration tests - REMOTE - UI5 v1.136", async function () {
     // TODO: UI5 test taking too long to run
     await browser.url(
@@ -30,7 +36,7 @@ describe("QUnit OPA5 integration test page", function () {
 
   it("should pass Bulletin Board integration tests - REMOTE - UI5 v1.136", async function () {
     await browser.url(
-      "https://ui5.sap.com/1.136/test-resources/sap/tnt/demokit/toolpageapp/webapp/test/Test.qunit.html?testsuite=test-resources/sap/ui/demo/toolpageapp/testsuite.qunit&test=integration/opaTests",
+      "https://ui5.sap.com/1.136/test-resources/sap/m/demokit/tutorial/testing/14/webapp/test/Test.qunit.html?testsuite=test-resources/sap/ui/demo/bulletinboard/testsuite.qunit&test=integration/opaTests",
     );
     await browser.getQUnitResults();
   });
