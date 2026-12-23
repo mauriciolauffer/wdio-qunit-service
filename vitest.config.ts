@@ -5,6 +5,7 @@ export default defineConfig({
     environment: "node",
     coverage: {
       provider: "v8",
+      reporter: ["text", "cobertura"],
       thresholds: {
         lines: 85,
         functions: 85,
