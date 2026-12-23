@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/mauriciolauffer/wdio-qunit-service/compare/v2.0.3...v3.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* support modern qunit only ([#62](https://github.com/mauriciolauffer/wdio-qunit-service/issues/62))
+
+### Features
+
+* support modern qunit only ([#62](https://github.com/mauriciolauffer/wdio-qunit-service/issues/62)) ([ee67eae](https://github.com/mauriciolauffer/wdio-qunit-service/commit/ee67eae792d3b03e439658e1ad8444f595390dec))
+
 ## [2.0.3](https://github.com/mauriciolauffer/wdio-qunit-service/compare/v2.0.2...v2.0.3) (2026-12-22)
 
 
