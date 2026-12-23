@@ -2,8 +2,12 @@ import { browser } from "@wdio/globals";
 import { injectQunit } from "../fixtures/inject-qunit.js";
 
 describe("QUnit test page", function () {
-  beforeEach(async () => {
+  before(async () => {
     await injectQunit();
+  });
+
+  after(async () => {
+    await browser.mockRestoreAll();
   });
 
   it("should pass QUnit tests - REMOTE", async function () {

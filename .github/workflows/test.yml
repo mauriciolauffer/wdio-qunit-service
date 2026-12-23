@@ -13,7 +13,9 @@ jobs:
       matrix:
         node-version: [24, 26]
     permissions:
+      contents: read
       checks: write
+      code-quality: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -32,3 +34,11 @@ jobs:
       - run: pnpm run test:ui5:opa
       # - run: pnpm run test:no:specs
       - run: pnpm run lint
+      # - run: pnpm run test:coverage
+      # - name: Upload coverage report
+      #   if: matrix.node-version == 24 && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      #   uses: actions/upload-code-coverage@v1
+      #   with:
+      #     file: coverage/cobertura-coverage.xml
+      #     language: TypeScript
+      #     label: code-coverage/vitest

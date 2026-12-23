@@ -1,8 +1,12 @@
 import { injectQunit } from "../fixtures/inject-qunit.js";
 
 describe.skip("QUnit TestRunner page", function () {
-  beforeEach(async () => {
+  before(async () => {
     await injectQunit();
+  });
+
+  after(async () => {
+    await browser.mockRestoreAll();
   });
 
   it("should pass UI5 QUnit TestRunner - REMOTE - UI5 latest", async function () {
